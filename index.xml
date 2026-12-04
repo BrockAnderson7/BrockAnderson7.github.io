@@ -10,7 +10,1983 @@
 <atom:link href="https://your-website-url.example.com/index.xml" rel="self" type="application/rss+xml"/>
 <description>A blog about sports and data</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Thu, 12 Nov 2026 06:00:00 GMT</lastBuildDate>
+<lastBuildDate>Wed, 25 Nov 2026 06:00:00 GMT</lastBuildDate>
+<item>
+  <title>Comparing the G League to the NBA: Does G-League Success Impact NBA Affiliate Success?</title>
+  <dc:creator>Brock Anderson</dc:creator>
+  <link>https://your-website-url.example.com/posts/does-gleague-success-impact-nba-team-success/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>Unlike MLB and the NHL, the NBA has relatively recently adopted a minor league system across all 30 of its teams. When it launched in 2001 as the National Basketball Development League (NBDL), only eight teams were a part of the league, and none of the teams were affiliated with any NBA team. Since then, the NBDL has changed names twice (from the NBDL, to the NBA Development League, to the NBA G League), and now has 30 clubs individually affiliated with each NBA team (excluding the independent Mexico City Capitanes).</p>
+<p>The question however is has this growth made NBA teams more competitive? And more importantly, does success in one part of the organization pan to the other?</p>
+<p>Well … kind of.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(tidyverse)</span>
+<span id="cb1-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(ggplot2)</span>
+<span id="cb1-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(ggrepel)</span>
+<span id="cb1-4"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(patchwork)</span>
+<span id="cb1-5"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(gt)</span>
+<span id="cb1-6"></span>
+<span id="cb1-7">gleague24_25withaffiliate <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">read_csv</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"g-league_withNBAAffiliate.csv"</span>)</span>
+<span id="cb1-8">nba24_25withaffiliate <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">read_csv</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"nbawithg-leagueAffiliate.csv"</span>)</span>
+<span id="cb1-9">GLeagueCallUpstoNBA <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">read_csv</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"GLeagueCallUpsNew.csv"</span>)</span>
+<span id="cb1-10"></span>
+<span id="cb1-11">combined_NBA_GL_seasonstats <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> gleague24_25withaffiliate <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb1-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(Season, Team, W, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">PS/G</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Team Affiliate</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb1-13">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rename</span>(</span>
+<span id="cb1-14">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">GLeague_Team =</span> Team,</span>
+<span id="cb1-15">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">GLeague_W =</span> W,</span>
+<span id="cb1-16">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">GLeague_PS_G =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">PS/G</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span>,</span>
+<span id="cb1-17">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Team =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Team Affiliate</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span></span>
+<span id="cb1-18">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb1-19">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">inner_join</span>(nba24_25withaffiliate) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb1-20">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">arrange</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">desc</span>(W))</span>
+<span id="cb1-21"></span>
+<span id="cb1-22">Celtics2024 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> combined_NBA_GL_seasonstats <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb1-23">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(</span>
+<span id="cb1-24">    Team <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Boston Celtics"</span>,</span>
+<span id="cb1-25">    Season <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2024</span></span>
+<span id="cb1-26">  )</span>
+<span id="cb1-27"></span>
+<span id="cb1-28">OKC2025 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> combined_NBA_GL_seasonstats <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb1-29">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span> (</span>
+<span id="cb1-30">    Team <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Oklahoma City Thunder"</span>,</span>
+<span id="cb1-31">    Season <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2025</span> </span>
+<span id="cb1-32">  )</span>
+<span id="cb1-33"></span>
+<span id="cb1-34">OklahomaCityBlue2024 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> combined_NBA_GL_seasonstats <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb1-35">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span> (</span>
+<span id="cb1-36">    GLeague_Team <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Oklahoma City Blue"</span>,</span>
+<span id="cb1-37">    Season <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2024</span></span>
+<span id="cb1-38">  )</span>
+<span id="cb1-39"></span>
+<span id="cb1-40">StocktonKings2025 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> combined_NBA_GL_seasonstats <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb1-41">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(</span>
+<span id="cb1-42">    GLeague_Team <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Stockton Kings"</span>,</span>
+<span id="cb1-43">    Season <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2025</span></span>
+<span id="cb1-44">  )</span>
+<span id="cb1-45"></span>
+<span id="cb1-46"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>()<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-47">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data=</span>combined_NBA_GL_seasonstats, </span>
+<span id="cb1-48">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span>GLeague_W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>W), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lightgrey"</span>)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-49">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data=</span>Celtics2024, </span>
+<span id="cb1-50">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(GLeague_W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>W), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span>,<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#007A33"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-51">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data=</span>OKC2025, </span>
+<span id="cb1-52">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(GLeague_W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>W), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span>,<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#007AC1"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-53">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data=</span>OklahomaCityBlue2024, </span>
+<span id="cb1-54">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(GLeague_W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>W), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span>,<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#041E42"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-55">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data=</span>StocktonKings2025, </span>
+<span id="cb1-56">      <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(GLeague_W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>W), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span>,<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#582C83"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-57">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_vline</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xintercept =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">17.30508</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> </span>
+<span id="cb1-58">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_hline</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">yintercept =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">40.94915</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-59">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text_repel</span>(</span>
+<span id="cb1-60">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> Celtics2024,</span>
+<span id="cb1-61">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span> GLeague_W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Boston Celtics (2024)"</span></span>
+<span id="cb1-62">  )) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-63">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text_repel</span>(</span>
+<span id="cb1-64">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> OKC2025,</span>
+<span id="cb1-65">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span> GLeague_W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Oklahoma City Thunder (2025)"</span></span>
+<span id="cb1-66">  )) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-67">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text_repel</span>(</span>
+<span id="cb1-68">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> OklahomaCityBlue2024,</span>
+<span id="cb1-69">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span> GLeague_W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Oklahoma City Blue (2024)"</span></span>
+<span id="cb1-70">  )) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-71">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text_repel</span>(</span>
+<span id="cb1-72">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> StocktonKings2025,</span>
+<span id="cb1-73">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span> GLeague_W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>W, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Stockton Kings (2025)"</span></span>
+<span id="cb1-74">  )) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-75">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">22</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Good G League Team, Good NBA Team"</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"darkgreen"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-76">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">11.5</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">30</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Bad NBA Team, Bad G League Team"</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"red"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-77">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(</span>
+<span id="cb1-78">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"G League Wins"</span>, </span>
+<span id="cb1-79">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"NBA Wins"</span>, </span>
+<span id="cb1-80">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Championships run through programs... or do they?"</span>, </span>
+<span id="cb1-81">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">subtitle=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Unlike most sports leagues, having success at one level doesn't necessarily mean you will have success at the other."</span>, </span>
+<span id="cb1-82">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">caption=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Source: Sports Reference | By Brock Anderson"</span></span>
+<span id="cb1-83">    )<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb1-84">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_minimal</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> </span>
+<span id="cb1-85">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(</span>
+<span id="cb1-86">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.title =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">face =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bold"</span>),</span>
+<span id="cb1-87">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">axis.title =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>), </span>
+<span id="cb1-88">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.subtitle =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>), </span>
+<span id="cb1-89">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">panel.grid.minor =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>(),</span>
+<span id="cb1-90">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.title.position =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"plot"</span></span>
+<span id="cb1-91">    ) </span></code></pre></div></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://your-website-url.example.com/posts/does-gleague-success-impact-nba-team-success/index_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Although teams like the 2024 Oklahoma City Thunder and champion Boston Celtics had both successful NBA teams and G League teams, other clubs did not. For example, the 2025 Sacramento Kings finished in the bottom five in total wins while the Stockton Kings (their G League affiliate) won the G League championship. On the other hand, the 2025 Oklahoma City Thunder’s G League team, the Oklahoma City Blue, finished in the bottom five as well in total wins.</p>
+<p>So while one team is winning championships, there’s a good chance the other is not.</p>
+<p>But what about overall production? Is the same scoring philosophy taught throughout the whole league?</p>
+<p>In this day and age, the answer is no.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">combined_NBA_GL_seasonstats2024 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> combined_NBA_GL_seasonstats <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb2-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(</span>
+<span id="cb2-3">    Season <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2024</span></span>
+<span id="cb2-4">  ) </span>
+<span id="cb2-5"></span>
+<span id="cb2-6">combined_NBA_GL_seasonstats2025 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> combined_NBA_GL_seasonstats <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb2-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(</span>
+<span id="cb2-8">    Season <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2025</span></span>
+<span id="cb2-9">  )</span>
+<span id="cb2-10"></span>
+<span id="cb2-11">Points_G_2024_dumbell <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> </span>
+<span id="cb2-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_segment</span>(</span>
+<span id="cb2-13">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data=</span>combined_NBA_GL_seasonstats2024, </span>
+<span id="cb2-14">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(</span>
+<span id="cb2-15">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">reorder</span>(Team,W), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">yend=</span>Team,</span>
+<span id="cb2-16">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span>GLeague_PS_G, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xend=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">PS/G</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span>),</span>
+<span id="cb2-17">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"grey"</span>,</span>
+<span id="cb2-18">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linewidth =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.5</span></span>
+<span id="cb2-19">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> </span>
+<span id="cb2-20">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(</span>
+<span id="cb2-21">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data=</span>combined_NBA_GL_seasonstats2024,</span>
+<span id="cb2-22">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(</span>
+<span id="cb2-23">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>Team,</span>
+<span id="cb2-24">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span>GLeague_PS_G, </span>
+<span id="cb2-25">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"G League Points Scored Per Game"</span>),</span>
+<span id="cb2-26">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span></span>
+<span id="cb2-27">    )<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> </span>
+<span id="cb2-28">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(</span>
+<span id="cb2-29">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data=</span>combined_NBA_GL_seasonstats2024,</span>
+<span id="cb2-30">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(</span>
+<span id="cb2-31">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>Team,</span>
+<span id="cb2-32">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">PS/G</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span>, </span>
+<span id="cb2-33">     <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"NBA Points Scored Per Game"</span>),</span>
+<span id="cb2-34">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-35">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_color_manual</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">name=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2024 Avg. Points Scored"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values=</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#FF6900"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#1D428A"</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"G-League"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"NBA"</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> </span>
+<span id="cb2-36">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(</span>
+<span id="cb2-37">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">""</span>,</span>
+<span id="cb2-38">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">""</span></span>
+<span id="cb2-39">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> </span>
+<span id="cb2-40">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_minimal</span>() </span>
+<span id="cb2-41">  </span>
+<span id="cb2-42"></span>
+<span id="cb2-43"></span>
+<span id="cb2-44">Points_G_2025_dumbell <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> </span>
+<span id="cb2-45">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_segment</span>(</span>
+<span id="cb2-46">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data=</span>combined_NBA_GL_seasonstats2025, </span>
+<span id="cb2-47">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(</span>
+<span id="cb2-48">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">reorder</span>(Team,W), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">yend=</span>Team,</span>
+<span id="cb2-49">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span>GLeague_PS_G, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xend=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">PS/G</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span>),</span>
+<span id="cb2-50">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"grey"</span>,</span>
+<span id="cb2-51">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linewidth =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.5</span></span>
+<span id="cb2-52">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> </span>
+<span id="cb2-53">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(</span>
+<span id="cb2-54">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data=</span>combined_NBA_GL_seasonstats2025,</span>
+<span id="cb2-55">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(</span>
+<span id="cb2-56">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>Team,</span>
+<span id="cb2-57">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span>GLeague_PS_G, </span>
+<span id="cb2-58">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"G League Points Scored Per Game"</span>),</span>
+<span id="cb2-59">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span></span>
+<span id="cb2-60">    )<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> </span>
+<span id="cb2-61">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(</span>
+<span id="cb2-62">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data=</span>combined_NBA_GL_seasonstats2025,</span>
+<span id="cb2-63">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(</span>
+<span id="cb2-64">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span>Team,</span>
+<span id="cb2-65">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">PS/G</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span>, </span>
+<span id="cb2-66">     <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"NBA Points Scored Per Game"</span>),</span>
+<span id="cb2-67">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-68">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_color_manual</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">name=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2025 Avg. Points Scored"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values=</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#FF6900"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#1D428A"</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"G-League"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"NBA"</span>))  <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> </span>
+<span id="cb2-69">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(</span>
+<span id="cb2-70">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">""</span>,</span>
+<span id="cb2-71">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">""</span></span>
+<span id="cb2-72">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb2-73">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_minimal</span>() </span>
+<span id="cb2-74">  </span>
+<span id="cb2-75">  </span>
+<span id="cb2-76"></span>
+<span id="cb2-77">Points_G_2024_dumbell <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> Points_G_2025_dumbell <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> </span>
+<span id="cb2-78">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">plot_annotation</span>(</span>
+<span id="cb2-79">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"The G League Controls the Scoring Script in 2025"</span>,</span>
+<span id="cb2-80">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">subtitle =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Although the top teams still hold a lead on their affiliate, clubs like the Chicago Bulls have flipped</span></span>
+<span id="cb2-81"><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">the switch."</span>,</span>
+<span id="cb2-82">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">caption =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Source: Sports Reference | By Brock Anderson"</span></span>
+<span id="cb2-83">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&amp;</span> </span>
+<span id="cb2-84">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(</span>
+<span id="cb2-85">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.title =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">face =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bold"</span>),</span>
+<span id="cb2-86">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">axis.title =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>), </span>
+<span id="cb2-87">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.subtitle =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>), </span>
+<span id="cb2-88">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">panel.grid.minor =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>(),</span>
+<span id="cb2-89">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">legend.position =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"right"</span>,</span>
+<span id="cb2-90">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">plot.title.position =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"plot"</span></span>
+<span id="cb2-91">  ) </span></code></pre></div></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://your-website-url.example.com/posts/does-gleague-success-impact-nba-team-success/index_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>While the best teams in the NBA still outscore their G League affiliate, 2025 took a very surprising turn. 17 out of the 30 G League teams outscored their NBA affiliate in season average points per game, and for the remaining 13 behind their affiliate, the gap significantly closed as compared to 2024.</p>
+<p>Now, this may be due to the fact that G League players are scoring as much as possible to make it to the NBA. Individual statistics matter more when it comes time to be called up, and the outcome of the game may not be as important as how many points the starting center had.</p>
+<p>Still, G League players are some of the best basketball players in the world, and can hold their ground against any NBA player throughout the year. So, no matter if stats or the game outcome matters to the executives at the top, G League players are still essential to their programs.</p>
+<p>At least that is the theory behind it.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># use of table approved</span></span>
+<span id="cb3-2"></span>
+<span id="cb3-3">calluptable <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">read_csv</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"calluptable.csv"</span>)</span>
+<span id="cb3-4"></span>
+<span id="cb3-5">calluptable <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb3-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ungroup</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb3-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span> (Call_Up_Team, callups24, wins24, callups25, wins25) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb3-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">arrange</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">desc</span>(callups24)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb3-9">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">gt</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb3-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cols_label</span>(</span>
+<span id="cb3-11">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Call_Up_Team =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Team"</span>,</span>
+<span id="cb3-12">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">callups24 =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2024 Callups"</span>, </span>
+<span id="cb3-13">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">callups25 =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2025 Callups "</span>,</span>
+<span id="cb3-14">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">wins24 =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2024 Wins"</span>,</span>
+<span id="cb3-15">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">wins25 =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2025 Wins"</span></span>
+<span id="cb3-16">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-17">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tab_header</span>(</span>
+<span id="cb3-18">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Nba Teams Use the G League to ... Lose?"</span>,</span>
+<span id="cb3-19">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">subtitle =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Even though players throughout all levels of the NBA are extremely talented, the strategy behind using developmental </span></span>
+<span id="cb3-20"><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">    leagues has not been mastered."</span></span>
+<span id="cb3-21">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tab_style</span>(</span>
+<span id="cb3-22">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">style =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cell_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"black"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">weight =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bold"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">align =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"left"</span>),</span>
+<span id="cb3-23">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">locations =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cells_title</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"title"</span>)</span>
+<span id="cb3-24">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tab_style</span>(</span>
+<span id="cb3-25">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">style =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cell_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"black"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">align =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"left"</span>),</span>
+<span id="cb3-26">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">locations =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cells_title</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"subtitle"</span>)</span>
+<span id="cb3-27">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-28">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tab_style</span>(</span>
+<span id="cb3-29">     <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">locations =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cells_column_labels</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">columns =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">everything</span>()),</span>
+<span id="cb3-30">     <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">style =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(</span>
+<span id="cb3-31">       <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cell_borders</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">sides =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bottom"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">weight =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">px</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>)),</span>
+<span id="cb3-32">       <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cell_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">weight =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bold"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">12</span>)</span>
+<span id="cb3-33">     )</span>
+<span id="cb3-34">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb3-35">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tab_source_note</span>(</span>
+<span id="cb3-36">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">source_note =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">md</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"**By:** Brock Anderson  |  **Source:** Sports Reference"</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb3-37">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">opt_row_striping</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb3-38">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">opt_table_lines</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"none"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb3-39">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">data_color</span>(</span>
+<span id="cb3-40">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">columns =</span> callups24,</span>
+<span id="cb3-41">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">method =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"numeric"</span>,</span>
+<span id="cb3-42">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">palette =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"darkred"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lightgreen"</span>)</span>
+<span id="cb3-43">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb3-44">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">data_color</span>(</span>
+<span id="cb3-45">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">columns =</span> callups25,</span>
+<span id="cb3-46">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">method =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"numeric"</span>,</span>
+<span id="cb3-47">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">palette =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"darkred"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lightgreen"</span>)</span>
+<span id="cb3-48">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb3-49">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">data_color</span>(</span>
+<span id="cb3-50">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">columns =</span> wins24,</span>
+<span id="cb3-51">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">method =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"numeric"</span>,</span>
+<span id="cb3-52">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">palette =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"darkred"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lightgreen"</span>)</span>
+<span id="cb3-53">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> </span>
+<span id="cb3-54">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">data_color</span>(</span>
+<span id="cb3-55">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">columns =</span> wins25,</span>
+<span id="cb3-56">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">method =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"numeric"</span>,</span>
+<span id="cb3-57">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">palette =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"darkred"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lightgreen"</span>)</span>
+<span id="cb3-58">  )</span></code></pre></div></div>
+</details>
+<div class="cell-output-display">
+<div id="wqaetjgjsu" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#wqaetjgjsu table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#wqaetjgjsu thead, #wqaetjgjsu tbody, #wqaetjgjsu tfoot, #wqaetjgjsu tr, #wqaetjgjsu td, #wqaetjgjsu th {
+  border-style: none;
+}
+
+#wqaetjgjsu p {
+  margin: 0;
+  padding: 0;
+}
+
+#wqaetjgjsu .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#wqaetjgjsu .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#wqaetjgjsu .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#wqaetjgjsu .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#wqaetjgjsu .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#wqaetjgjsu .gt_bottom_border {
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#wqaetjgjsu .gt_col_headings {
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#wqaetjgjsu .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#wqaetjgjsu .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#wqaetjgjsu .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#wqaetjgjsu .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#wqaetjgjsu .gt_column_spanner {
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#wqaetjgjsu .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#wqaetjgjsu .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#wqaetjgjsu .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#wqaetjgjsu .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#wqaetjgjsu .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#wqaetjgjsu .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: none;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#wqaetjgjsu .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#wqaetjgjsu .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#wqaetjgjsu .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#wqaetjgjsu .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#wqaetjgjsu .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#wqaetjgjsu .gt_first_summary_row {
+  border-top-style: none;
+  border-top-color: #D3D3D3;
+}
+
+#wqaetjgjsu .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#wqaetjgjsu .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#wqaetjgjsu .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#wqaetjgjsu .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: none;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#wqaetjgjsu .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: none;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#wqaetjgjsu .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#wqaetjgjsu .gt_table_body {
+  border-top-style: none;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#wqaetjgjsu .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#wqaetjgjsu .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#wqaetjgjsu .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#wqaetjgjsu .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#wqaetjgjsu .gt_left {
+  text-align: left;
+}
+
+#wqaetjgjsu .gt_center {
+  text-align: center;
+}
+
+#wqaetjgjsu .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#wqaetjgjsu .gt_font_normal {
+  font-weight: normal;
+}
+
+#wqaetjgjsu .gt_font_bold {
+  font-weight: bold;
+}
+
+#wqaetjgjsu .gt_font_italic {
+  font-style: italic;
+}
+
+#wqaetjgjsu .gt_super {
+  font-size: 65%;
+}
+
+#wqaetjgjsu .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#wqaetjgjsu .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#wqaetjgjsu .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#wqaetjgjsu .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#wqaetjgjsu .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#wqaetjgjsu .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#wqaetjgjsu .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#wqaetjgjsu .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#wqaetjgjsu div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<td colspan="5" class="gt_heading gt_title gt_font_normal" style="text-align: left; color: #000000; font-weight: bold;">Nba Teams Use the G League to ... Lose?</td>
+</tr>
+<tr class="gt_heading even">
+<td colspan="5" class="gt_heading gt_subtitle gt_font_normal gt_bottom_border" style="text-align: left; color: #000000;">Even though players throughout all levels of the NBA are extremely talented, the strategy behind using developmental leagues has not been mastered.</td>
+</tr>
+<tr class="gt_col_headings header">
+<th id="Call_Up_Team" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" style="border-bottom-width: 3px; border-bottom-style: solid; border-bottom-color: #000000; font-size: 12; font-weight: bold" scope="col">Team</th>
+<th id="callups24" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" style="border-bottom-width: 3px; border-bottom-style: solid; border-bottom-color: #000000; font-size: 12; font-weight: bold" scope="col">2024 Callups</th>
+<th id="wins24" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" style="border-bottom-width: 3px; border-bottom-style: solid; border-bottom-color: #000000; font-size: 12; font-weight: bold" scope="col">2024 Wins</th>
+<th id="callups25" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" style="border-bottom-width: 3px; border-bottom-style: solid; border-bottom-color: #000000; font-size: 12; font-weight: bold" scope="col">2025 Callups</th>
+<th id="wins25" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" style="border-bottom-width: 3px; border-bottom-style: solid; border-bottom-color: #000000; font-size: 12; font-weight: bold" scope="col">2025 Wins</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Philadelphia 76ers</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #90EE90; color: #000000">10</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #943712; color: #FFFFFF">24</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #994B1E; color: #FFFFFF">3</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #A39A52; color: #FFFFFF">45</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">New Orleans Pelicans</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #A1B061; color: #000000">7</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #90260B; color: #FFFFFF">21</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #8B0000; color: #FFFFFF">1</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #97441A; color: #FFFFFF">26</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Charlotte Hornets</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #A39B53; color: #FFFFFF">6</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #8E1805; color: #FFFFFF">19</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #93300F; color: #FFFFFF">2</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #A3964F; color: #FFFFFF">44</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">Brooklyn Nets</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #A28644; color: #FFFFFF">5</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #964018; color: #FFFFFF">26</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #9E642D; color: #FFFFFF">4</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #8F2109; color: #FFFFFF">20</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Golden State Warriors</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #A28644; color: #FFFFFF">5</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #A39D54; color: #FFFFFF">48</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #9E642D; color: #FFFFFF">4</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #A17739; color: #FFFFFF">37</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">Toronto Raptors</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #A28644; color: #FFFFFF">5</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #9B5322; color: #FFFFFF">30</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #994B1E; color: #FFFFFF">3</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #A39E55; color: #FFFFFF">46</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Washington Wizards</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #A07236; color: #FFFFFF">4</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #8C0E03; color: #FFFFFF">18</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #A3924C; color: #FFFFFF">6</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #8B0000; color: #FFFFFF">17</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">New York Knicks</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #A07236; color: #FFFFFF">4</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #A2A95C; color: #000000">51</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #8B0000; color: #FFFFFF">1</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #A0BD6B; color: #000000">53</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Sacramento Kings</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #A07236; color: #FFFFFF">4</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #A17C3D; color: #FFFFFF">40</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #994B1E; color: #FFFFFF">3</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #922E0E; color: #FFFFFF">22</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">Indiana Pacers</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #9D5C28; color: #FFFFFF">3</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #A2A559; color: #FFFFFF">50</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #9E642D; color: #FFFFFF">4</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #8E1906; color: #FFFFFF">19</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Detroit Pistons</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #9D5C28; color: #FFFFFF">3</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #A28C48; color: #FFFFFF">44</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #8B0000; color: #FFFFFF">1</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #98DC82; color: #000000">60</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">Memphis Grizzlies</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #98461B; color: #FFFFFF">2</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #A39D54; color: #FFFFFF">48</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #90EE90; color: #000000">10</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #963F17; color: #FFFFFF">25</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Cleveland Cavaliers</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #98461B; color: #FFFFFF">2</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #97DE84; color: #000000">64</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #9E642D; color: #FFFFFF">4</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #A0B968; color: #000000">52</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">Atlanta Hawks</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #98461B; color: #FFFFFF">2</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #A17C3D; color: #FFFFFF">40</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #994B1E; color: #FFFFFF">3</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #A39E55; color: #FFFFFF">46</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Dallas Mavericks</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #98461B; color: #FFFFFF">2</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #A1783A; color: #FFFFFF">39</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #994B1E; color: #FFFFFF">3</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #97441A; color: #FFFFFF">26</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">Chicago Bulls</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #98461B; color: #FFFFFF">2</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #A1783A; color: #FFFFFF">39</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #93300F; color: #FFFFFF">2</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #9C5C28; color: #FFFFFF">31</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Miami Heat</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #98461B; color: #FFFFFF">2</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #A07035; color: #FFFFFF">37</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #8B0000; color: #FFFFFF">1</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #A3914C; color: #FFFFFF">43</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">Milwaukee Bucks</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #98461B; color: #FFFFFF">2</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #A39D54; color: #FFFFFF">48</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #8B0000; color: #FFFFFF">1</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #9D602B; color: #FFFFFF">32</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Oklahoma City Thunder</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #98461B; color: #FFFFFF">2</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #90EE90; color: #000000">68</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #93300F; color: #FFFFFF">2</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #90EE90; color: #000000">64</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">San Antonio Spurs</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #98461B; color: #FFFFFF">2</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #9E642D; color: #FFFFFF">34</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #93300F; color: #FFFFFF">2</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #94E589; color: #000000">62</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Utah Jazz</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #922D0D; color: #FFFFFF">1</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #8B0000; color: #FFFFFF">17</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #A17B3C; color: #FFFFFF">5</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #922E0E; color: #FFFFFF">22</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">Los Angeles Lakers</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #922D0D; color: #FFFFFF">1</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #A2A559; color: #FFFFFF">50</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #994B1E; color: #FFFFFF">3</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #A0BD6B; color: #000000">53</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Boston Celtics</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #922D0D; color: #FFFFFF">1</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #9BD17A; color: #000000">61</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #93300F; color: #FFFFFF">2</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #9DCA75; color: #000000">56</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">Orlando Magic</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #922D0D; color: #FFFFFF">1</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #A28040; color: #FFFFFF">41</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #8B0000; color: #FFFFFF">1</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #A39A52; color: #FFFFFF">45</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Houston Rockets</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #8B0000; color: #FFFFFF">0</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #A2AD5F; color: #000000">52</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #93300F; color: #FFFFFF">2</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #A0B968; color: #000000">52</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">Minnesota Timberwolves</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #8B0000; color: #FFFFFF">0</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #A3A157; color: #FFFFFF">49</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #93300F; color: #FFFFFF">2</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #A2AC5F; color: #000000">49</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Phoenix Suns</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #8B0000; color: #FFFFFF">0</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #9F6C32; color: #FFFFFF">36</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #93300F; color: #FFFFFF">2</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #A39A52; color: #FFFFFF">45</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Call_Up_Team">Portland Trail Blazers</td>
+<td class="gt_row gt_right gt_striped" headers="callups24" style="background-color: #8B0000; color: #FFFFFF">0</td>
+<td class="gt_row gt_right gt_striped" headers="wins24" style="background-color: #9F6C32; color: #FFFFFF">36</td>
+<td class="gt_row gt_right gt_striped" headers="callups25" style="background-color: #93300F; color: #FFFFFF">2</td>
+<td class="gt_row gt_right gt_striped" headers="wins25" style="background-color: #A28D49; color: #FFFFFF">42</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Call_Up_Team">Denver Nuggets</td>
+<td class="gt_row gt_right" headers="callups24" style="background-color: #8B0000; color: #FFFFFF">0</td>
+<td class="gt_row gt_right" headers="wins24" style="background-color: #A1B565; color: #000000">54</td>
+<td class="gt_row gt_right" headers="callups25" style="background-color: #8B0000; color: #FFFFFF">1</td>
+<td class="gt_row gt_right" headers="wins25" style="background-color: #9FC26F; color: #000000">54</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_sourcenotes odd">
+<td colspan="5" class="gt_sourcenote"><strong>By:</strong> Brock Anderson | <strong>Source:</strong> Sports Reference</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+<p>From the 2024 season to the 2025 season, the majority of the NBA teams who called up less G League players had more total wins. But wait … that’s backwards isn’t it? Shouldn’t players who get called up make a positive impact on their team’s record?</p>
+<p>In the NBA, not quite yet.</p>
+<p>Unlike MLB, where the minor league system is crucial to building a successful top team, the NBA is much more stagnant. There are only 18 total spots on a roster, and most teams use the G League to backfill roster spots during a losing season.</p>
+<p>As a result, G League players are being left in the dust. And although they are still some of the best basketball players in the world, the G League may be somewhere where careers get pinched.</p>
+
+
+
+ ]]></description>
+  <category>The NBA</category>
+  <guid>https://your-website-url.example.com/posts/does-gleague-success-impact-nba-team-success/</guid>
+  <pubDate>Wed, 25 Nov 2026 06:00:00 GMT</pubDate>
+  <media:content url="https://your-website-url.example.com/posts/does-gleague-success-impact-nba-team-success/image.png" medium="image" type="image/png" height="76" width="144"/>
+</item>
 <item>
   <title>A look into NBA Officiating: How the NBA has assigned officials to games since 2010.</title>
   <dc:creator>Brock Anderson</dc:creator>
@@ -2070,9 +4046,7 @@ font-style: inherit;">"plot"</span></span>
 
 
  ]]></description>
-  <category>Best of the Best</category>
-  <category>Experience to Foul Calls</category>
-  <category>Female Referees Deserve More</category>
+  <category>The NBA</category>
   <guid>https://your-website-url.example.com/posts/who-is-the-most-trusted-nba-official-since-2010/</guid>
   <pubDate>Thu, 12 Nov 2026 06:00:00 GMT</pubDate>
   <media:content url="https://your-website-url.example.com/posts/who-is-the-most-trusted-nba-official-since-2010/image.png" medium="image" type="image/png" height="86" width="144"/>
