@@ -481,24 +481,27 @@ font-style: inherit;">"Championships run through programs... or do they?"</span>
 background-color: null;
 font-style: inherit;">subtitle=</span><span class="st" style="color: #20794D;
 background-color: null;
-font-style: inherit;">"Unlike most sports leagues, having success at one level doesn't necessarily mean you will have success at the other."</span>, </span>
-<span id="cb1-82">    <span class="at" style="color: #657422;
+font-style: inherit;">"Unlike most sports leagues, having success at one level doesn't necessarily mean you will have success at the </span></span>
+<span id="cb1-82"><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">other."</span>, </span>
+<span id="cb1-83">    <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">caption=</span><span class="st" style="color: #20794D;
 background-color: null;
 font-style: inherit;">"Source: Sports Reference | By Brock Anderson"</span></span>
-<span id="cb1-83">    )<span class="sc" style="color: #5E5E5E;
+<span id="cb1-84">    )<span class="sc" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">+</span></span>
-<span id="cb1-84">  <span class="fu" style="color: #4758AB;
+<span id="cb1-85">  <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">theme_minimal</span>() <span class="sc" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">+</span> </span>
-<span id="cb1-85">  <span class="fu" style="color: #4758AB;
+<span id="cb1-86">  <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">theme</span>(</span>
-<span id="cb1-86">    <span class="at" style="color: #657422;
+<span id="cb1-87">    <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">plot.title =</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -511,7 +514,7 @@ background-color: null;
 font-style: inherit;">face =</span> <span class="st" style="color: #20794D;
 background-color: null;
 font-style: inherit;">"bold"</span>),</span>
-<span id="cb1-87">    <span class="at" style="color: #657422;
+<span id="cb1-88">    <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">axis.title =</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -520,7 +523,7 @@ background-color: null;
 font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">8</span>), </span>
-<span id="cb1-88">    <span class="at" style="color: #657422;
+<span id="cb1-89">    <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">plot.subtitle =</span> <span class="fu" style="color: #4758AB;
 background-color: null;
@@ -529,17 +532,17 @@ background-color: null;
 font-style: inherit;">size=</span><span class="dv" style="color: #AD0000;
 background-color: null;
 font-style: inherit;">10</span>), </span>
-<span id="cb1-89">    <span class="at" style="color: #657422;
+<span id="cb1-90">    <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">panel.grid.minor =</span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">element_blank</span>(),</span>
-<span id="cb1-90">    <span class="at" style="color: #657422;
+<span id="cb1-91">    <span class="at" style="color: #657422;
 background-color: null;
 font-style: inherit;">plot.title.position =</span> <span class="st" style="color: #20794D;
 background-color: null;
 font-style: inherit;">"plot"</span></span>
-<span id="cb1-91">    ) </span></code></pre></div></div>
+<span id="cb1-92">    ) </span></code></pre></div></div>
 </details>
 <div class="cell-output-display">
 <div>
@@ -1293,23 +1296,23 @@ font-style: inherit;">"lightgreen"</span>)</span>
 <span id="cb3-58">  )</span></code></pre></div></div>
 </details>
 <div class="cell-output-display">
-<div id="plcwsyinlc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#plcwsyinlc table {
+<div id="fjinxooboc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#fjinxooboc table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#plcwsyinlc thead, #plcwsyinlc tbody, #plcwsyinlc tfoot, #plcwsyinlc tr, #plcwsyinlc td, #plcwsyinlc th {
+#fjinxooboc thead, #fjinxooboc tbody, #fjinxooboc tfoot, #fjinxooboc tr, #fjinxooboc td, #fjinxooboc th {
   border-style: none;
 }
 
-#plcwsyinlc p {
+#fjinxooboc p {
   margin: 0;
   padding: 0;
 }
 
-#plcwsyinlc .gt_table {
+#fjinxooboc .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1335,12 +1338,12 @@ font-style: inherit;">"lightgreen"</span>)</span>
   border-left-color: #D3D3D3;
 }
 
-#plcwsyinlc .gt_caption {
+#fjinxooboc .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#plcwsyinlc .gt_title {
+#fjinxooboc .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1352,7 +1355,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   border-bottom-width: 0;
 }
 
-#plcwsyinlc .gt_subtitle {
+#fjinxooboc .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1364,7 +1367,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   border-top-width: 0;
 }
 
-#plcwsyinlc .gt_heading {
+#fjinxooboc .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1376,13 +1379,13 @@ font-style: inherit;">"lightgreen"</span>)</span>
   border-right-color: #D3D3D3;
 }
 
-#plcwsyinlc .gt_bottom_border {
+#fjinxooboc .gt_bottom_border {
   border-bottom-style: none;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#plcwsyinlc .gt_col_headings {
+#fjinxooboc .gt_col_headings {
   border-top-style: none;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1397,7 +1400,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   border-right-color: #D3D3D3;
 }
 
-#plcwsyinlc .gt_col_heading {
+#fjinxooboc .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1417,7 +1420,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   overflow-x: hidden;
 }
 
-#plcwsyinlc .gt_column_spanner_outer {
+#fjinxooboc .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1429,15 +1432,15 @@ font-style: inherit;">"lightgreen"</span>)</span>
   padding-right: 4px;
 }
 
-#plcwsyinlc .gt_column_spanner_outer:first-child {
+#fjinxooboc .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#plcwsyinlc .gt_column_spanner_outer:last-child {
+#fjinxooboc .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#plcwsyinlc .gt_column_spanner {
+#fjinxooboc .gt_column_spanner {
   border-bottom-style: none;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1449,11 +1452,11 @@ font-style: inherit;">"lightgreen"</span>)</span>
   width: 100%;
 }
 
-#plcwsyinlc .gt_spanner_row {
+#fjinxooboc .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#plcwsyinlc .gt_group_heading {
+#fjinxooboc .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1479,7 +1482,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   text-align: left;
 }
 
-#plcwsyinlc .gt_empty_group_heading {
+#fjinxooboc .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1494,15 +1497,15 @@ font-style: inherit;">"lightgreen"</span>)</span>
   vertical-align: middle;
 }
 
-#plcwsyinlc .gt_from_md > :first-child {
+#fjinxooboc .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#plcwsyinlc .gt_from_md > :last-child {
+#fjinxooboc .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#plcwsyinlc .gt_row {
+#fjinxooboc .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1521,7 +1524,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   overflow-x: hidden;
 }
 
-#plcwsyinlc .gt_stub {
+#fjinxooboc .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1534,7 +1537,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   padding-right: 5px;
 }
 
-#plcwsyinlc .gt_stub_row_group {
+#fjinxooboc .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1548,15 +1551,15 @@ font-style: inherit;">"lightgreen"</span>)</span>
   vertical-align: top;
 }
 
-#plcwsyinlc .gt_row_group_first td {
+#fjinxooboc .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#plcwsyinlc .gt_row_group_first th {
+#fjinxooboc .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#plcwsyinlc .gt_summary_row {
+#fjinxooboc .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1566,16 +1569,16 @@ font-style: inherit;">"lightgreen"</span>)</span>
   padding-right: 5px;
 }
 
-#plcwsyinlc .gt_first_summary_row {
+#fjinxooboc .gt_first_summary_row {
   border-top-style: none;
   border-top-color: #D3D3D3;
 }
 
-#plcwsyinlc .gt_first_summary_row.thick {
+#fjinxooboc .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#plcwsyinlc .gt_last_summary_row {
+#fjinxooboc .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1585,7 +1588,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   border-bottom-color: #D3D3D3;
 }
 
-#plcwsyinlc .gt_grand_summary_row {
+#fjinxooboc .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1595,7 +1598,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   padding-right: 5px;
 }
 
-#plcwsyinlc .gt_first_grand_summary_row {
+#fjinxooboc .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1605,7 +1608,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   border-top-color: #D3D3D3;
 }
 
-#plcwsyinlc .gt_last_grand_summary_row_top {
+#fjinxooboc .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1615,11 +1618,11 @@ font-style: inherit;">"lightgreen"</span>)</span>
   border-bottom-color: #D3D3D3;
 }
 
-#plcwsyinlc .gt_striped {
+#fjinxooboc .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#plcwsyinlc .gt_table_body {
+#fjinxooboc .gt_table_body {
   border-top-style: none;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1628,7 +1631,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   border-bottom-color: #D3D3D3;
 }
 
-#plcwsyinlc .gt_footnotes {
+#fjinxooboc .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1642,7 +1645,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   border-right-color: #D3D3D3;
 }
 
-#plcwsyinlc .gt_footnote {
+#fjinxooboc .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1651,7 +1654,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   padding-right: 5px;
 }
 
-#plcwsyinlc .gt_sourcenotes {
+#fjinxooboc .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1665,7 +1668,7 @@ font-style: inherit;">"lightgreen"</span>)</span>
   border-right-color: #D3D3D3;
 }
 
-#plcwsyinlc .gt_sourcenote {
+#fjinxooboc .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1673,72 +1676,72 @@ font-style: inherit;">"lightgreen"</span>)</span>
   padding-right: 5px;
 }
 
-#plcwsyinlc .gt_left {
+#fjinxooboc .gt_left {
   text-align: left;
 }
 
-#plcwsyinlc .gt_center {
+#fjinxooboc .gt_center {
   text-align: center;
 }
 
-#plcwsyinlc .gt_right {
+#fjinxooboc .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#plcwsyinlc .gt_font_normal {
+#fjinxooboc .gt_font_normal {
   font-weight: normal;
 }
 
-#plcwsyinlc .gt_font_bold {
+#fjinxooboc .gt_font_bold {
   font-weight: bold;
 }
 
-#plcwsyinlc .gt_font_italic {
+#fjinxooboc .gt_font_italic {
   font-style: italic;
 }
 
-#plcwsyinlc .gt_super {
+#fjinxooboc .gt_super {
   font-size: 65%;
 }
 
-#plcwsyinlc .gt_footnote_marks {
+#fjinxooboc .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#plcwsyinlc .gt_asterisk {
+#fjinxooboc .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#plcwsyinlc .gt_indent_1 {
+#fjinxooboc .gt_indent_1 {
   text-indent: 5px;
 }
 
-#plcwsyinlc .gt_indent_2 {
+#fjinxooboc .gt_indent_2 {
   text-indent: 10px;
 }
 
-#plcwsyinlc .gt_indent_3 {
+#fjinxooboc .gt_indent_3 {
   text-indent: 15px;
 }
 
-#plcwsyinlc .gt_indent_4 {
+#fjinxooboc .gt_indent_4 {
   text-indent: 20px;
 }
 
-#plcwsyinlc .gt_indent_5 {
+#fjinxooboc .gt_indent_5 {
   text-indent: 25px;
 }
 
-#plcwsyinlc .katex-display {
+#fjinxooboc .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#plcwsyinlc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#fjinxooboc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
